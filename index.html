@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>月と縁起の心ごよみ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --paper:#F3EEE2;
+    --paper-deep:#EAE3D2;
+    --ink:#2B2722;
+    --ai:#3A4A63;        /* 藍 */
+    --shu:#A8402E;       /* 印朱 */
+    --usuzumi:#8C8577;   /* 淡墨 */
+    --kincha:#C6B695;    /* 罫線の金茶 */
+    --moonlit:#F6EFD9;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background:var(--paper-deep);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(255,255,255,.5), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(58,74,99,.06), transparent 70%);
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+    font-size:15px;
+    line-height:1.9;
+    padding:0 0 72px;
+  }
+  .wrap{ max-width:460px; margin:0 auto; padding:0 16px; }
+
+  /* ---------- header ---------- */
+  header{ text-align:center; padding:44px 0 8px; }
+  .moon-mark{ width:52px; height:52px; margin:0 auto 14px; display:block; }
+  h1{
+    font-family:'Shippori Mincho', serif;
+    font-weight:500; font-size:24px; letter-spacing:.34em; text-indent:.34em;
+    color:var(--ink);
+  }
+  .subtitle{
+    margin-top:10px; font-size:12px; color:var(--usuzumi); letter-spacing:.14em;
+  }
+  .lede{
+    font-family:'Shippori Mincho', serif;
+    margin:26px auto 0; max-width:340px; font-size:13.5px; line-height:2.2; color:#4c463d;
+    text-align:left;
+  }
+
+  /* ---------- form ---------- */
+  .sheet{
+    background:var(--paper); border:1px solid var(--kincha);
+    border-radius:4px; padding:26px 20px 30px; margin-top:32px;
+    box-shadow:0 1px 0 rgba(43,39,34,.06), 0 10px 30px -18px rgba(43,39,34,.25);
+  }
+  .sheet + .sheet{ margin-top:20px; }
+  fieldset{ border:none; margin:0 0 24px; }
+  fieldset:last-of-type{ margin-bottom:0; }
+  legend, .flabel{
+    display:block; font-size:12px; letter-spacing:.18em; color:var(--ai);
+    margin-bottom:10px; font-weight:500;
+  }
+  legend .opt, .flabel .opt{ color:var(--usuzumi); letter-spacing:.06em; font-weight:400; margin-left:6px; }
+  input[type=date], input[type=time], input[type=text], select{
+    width:100%; padding:11px 12px; font-size:16px;
+    font-family:inherit; color:var(--ink);
+    background:#fbf8f0; border:1px solid #d8cfba; border-radius:3px;
+    appearance:none; -webkit-appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%238C8577' fill='none'/></svg>");
+    background-repeat:no-repeat; background-position:right 12px center;
+  }
+  input:focus-visible, select:focus-visible, button:focus-visible{
+    outline:2px solid var(--ai); outline-offset:2px;
+  }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .hint{ font-size:11.5px; color:var(--usuzumi); margin-top:8px; line-height:1.7; }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    border:1px solid #cfc5ac; background:#fbf8f0; color:#57503f;
+    padding:8px 14px; border-radius:999px; font-size:13.5px; font-family:inherit;
+    cursor:pointer; transition:background .15s, color .15s, border-color .15s;
+  }
+  .chip[aria-pressed="true"]{
+    background:var(--ai); border-color:var(--ai); color:#f4f1e8;
+  }
+  .seigyaku{ display:flex; gap:10px; }
+  .seigyaku .chip{ flex:1; text-align:center; }
+
+  .go{
+    display:block; width:100%; margin-top:6px;
+    background:var(--ink); color:#f2ecdd; border:none; border-radius:3px;
+    font-family:'Shippori Mincho', serif; font-size:16px; letter-spacing:.3em; text-indent:.3em;
+    padding:15px 0; cursor:pointer;
+  }
+  .go:active{ transform:translateY(1px); }
+  .form-error{ display:none; color:var(--shu); font-size:12.5px; margin-top:12px; text-align:center; }
+  .form-error.show{ display:block; }
+
+  /* ---------- result card ---------- */
+  #resultArea{ display:none; margin-top:40px; }
+  #resultArea.show{ display:block; }
+  .result-heading{
+    text-align:center; font-size:12px; letter-spacing:.3em; color:var(--usuzumi); margin-bottom:14px;
+  }
+  .card{
+    position:relative; background:var(--paper);
+    border:1px solid #b9ab8d; border-radius:2px;
+    padding:30px 22px 30px 24px;
+    font-family:'Shippori Mincho', serif;
+    box-shadow:0 14px 40px -20px rgba(43,39,34,.4);
+    overflow:hidden;
+  }
+  .card::before{ /* 内側の二重罫 */
+    content:""; position:absolute; inset:7px; pointer-events:none;
+    border:1px solid rgba(198,182,149,.75); border-radius:1px;
+  }
+  .card::after{ /* 和紙のむら */
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background:
+      radial-gradient(ellipse 55% 30% at 15% 8%, rgba(255,255,255,.55), transparent 70%),
+      radial-gradient(ellipse 45% 30% at 85% 90%, rgba(140,133,119,.10), transparent 70%),
+      radial-gradient(ellipse 30% 20% at 70% 35%, rgba(255,255,255,.3), transparent 70%);
+  }
+  .card > *{ position:relative; z-index:1; }
+
+  .tate{ /* 縦書きの題箋（html2canvas対応のため1字ずつ縦積み） */
+    position:absolute; top:20px; right:14px; z-index:2;
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    font-size:11px; color:var(--usuzumi); line-height:1;
+  }
+  .card-head{ display:flex; align-items:center; gap:16px; padding-right:26px; }
+  .card-moon{ width:74px; height:74px; flex:none; }
+  .card-date{
+    font-size:12px; letter-spacing:.22em; color:var(--usuzumi); margin-bottom:4px;
+  }
+  .card-phase{ font-size:20px; letter-spacing:.16em; color:var(--ink); font-weight:500; }
+  .card-koyomi-line{ font-size:11.5px; color:var(--usuzumi); letter-spacing:.1em; margin-top:5px; }
+
+  .sec{ margin-top:22px; padding-right:26px; }
+  .sec-label{
+    display:flex; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:.3em; color:var(--ai); margin-bottom:7px;
+  }
+  .sec-label::after{ content:""; flex:1; height:1px; background:linear-gradient(to right, var(--kincha), transparent); }
+  .sec p{ font-size:13.5px; line-height:2.15; color:#37322a; }
+  .sec p + p{ margin-top:6px; }
+  .sec .strong-line{ font-weight:600; color:var(--ink); }
+
+  .honreki{ border-top:1px solid rgba(198,182,149,.7); }
+  .hrow{
+    display:flex; gap:12px; padding:8px 2px;
+    border-bottom:1px dotted rgba(198,182,149,.8);
+    align-items:baseline;
+  }
+  .hk{ flex:none; width:58px; font-size:10.5px; letter-spacing:.18em; color:var(--ai); }
+  .hv{ font-size:12.5px; line-height:1.9; color:#37322a; }
+  .hv b{ font-weight:600; letter-spacing:.06em; }
+  .pair{ display:grid; grid-template-columns:1fr; gap:14px; }
+  .pair .box{
+    background:rgba(255,255,255,.45); border:1px solid rgba(198,182,149,.6);
+    padding:12px 14px; border-radius:2px;
+  }
+  .pair .box h4{
+    font-size:11px; letter-spacing:.24em; font-weight:500; margin-bottom:5px;
+  }
+  .pair .box.naka h4{ color:var(--ai); }
+  .pair .box.sake h4{ color:var(--usuzumi); }
+  .pair .box p{ font-size:13px; line-height:2; }
+
+  .omamori{
+    margin-top:26px; padding:18px 16px 16px; padding-right:26px;
+    border-top:1px solid var(--kincha);
+    display:flex; align-items:center; gap:14px;
+  }
+  .omamori-word{
+    font-size:19px; letter-spacing:.2em; color:var(--ink); font-weight:600;
+  }
+  .omamori-gloss{ font-size:12px; color:#5b5445; line-height:1.9; margin-top:4px; }
+  .stamp{
+    flex:none; width:44px; height:44px; margin-left:auto;
+    border:2px solid var(--shu); border-radius:3px; color:var(--shu);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    font-size:15px; font-weight:600; line-height:1;
+    transform:rotate(-2deg); opacity:.88;
+  }
+  .card-foot{
+    margin-top:14px; padding-right:26px; font-size:9.5px; color:#a49b88;
+    letter-spacing:.08em; line-height:1.7;
+  }
+
+  /* ---------- actions below card ---------- */
+  .actions{ margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .actions button{
+    font-family:inherit; font-size:13.5px; letter-spacing:.06em;
+    padding:13px 4px; border-radius:3px; cursor:pointer;
+  }
+  .save-btn{ background:var(--ai); color:#f2f0e8; border:1px solid var(--ai); }
+  .copy-btn{ background:transparent; color:var(--ai); border:1px solid var(--ai); }
+  .share-box{
+    margin-top:14px; background:var(--paper); border:1px dashed var(--kincha);
+    border-radius:3px; padding:14px 16px; font-size:13px; line-height:2; color:#4c463d;
+    white-space:pre-wrap;
+  }
+  .redo{
+    display:block; margin:26px auto 0; background:none; border:none;
+    color:var(--usuzumi); font-family:inherit; font-size:12.5px; letter-spacing:.1em;
+    text-decoration:underline; text-underline-offset:4px; cursor:pointer;
+  }
+  footer{
+    margin-top:56px; text-align:center; font-size:11px; color:#a49b88;
+    line-height:2; letter-spacing:.06em; padding:0 20px;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    #resultArea.show .card{ animation:appear .7s ease both; }
+    @keyframes appear{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <svg class="moon-mark" viewBox="0 0 60 60" aria-hidden="true">
+    <circle cx="30" cy="30" r="20" fill="none" stroke="#3A4A63" stroke-width="1"/>
+    <path d="M30 10 A20 20 0 0 1 30 50 A14 20 0 0 0 30 10 Z" fill="#3A4A63" opacity=".85"/>
+  </svg>
+  <h1>月と縁起の心ごよみ</h1>
+  <p class="subtitle">きょうの心を、すこし離れて眺めるための一枚</p>
+  <p class="lede">未来を当てるための暦ではありません。月の満ち欠けと、こよみと、引いた一枚のカードを手がかりに、「今日の自分をどう扱うか」を静かに整えるための処方箋です。</p>
+</header>
+
+<!-- ================= 入力 ================= -->
+<div class="sheet" id="inputForm">
+  <fieldset>
+    <label class="flabel" for="todayDate">今日の日付</label>
+    <input type="date" id="todayDate">
+  </fieldset>
+
+  <fieldset>
+    <label class="flabel" for="birthDate">生年月日</label>
+    <input type="date" id="birthDate">
+  </fieldset>
+
+  <fieldset>
+    <legend>出生時間と出生地<span class="opt">わからなければ空欄で大丈夫です</span></legend>
+    <div class="row2">
+      <input type="time" id="birthTime" aria-label="出生時間">
+      <select id="birthPlace" aria-label="出生地">
+        <option value="">出生地を選ぶ</option>
+        <option value="北海道">北海道</option>
+        <option value="青森県">青森県</option>
+        <option value="岩手県">岩手県</option>
+        <option value="宮城県">宮城県</option>
+        <option value="秋田県">秋田県</option>
+        <option value="山形県">山形県</option>
+        <option value="福島県">福島県</option>
+        <option value="茨城県">茨城県</option>
+        <option value="栃木県">栃木県</option>
+        <option value="群馬県">群馬県</option>
+        <option value="埼玉県">埼玉県</option>
+        <option value="千葉県">千葉県</option>
+        <option value="東京都">東京都</option>
+        <option value="神奈川県">神奈川県</option>
+        <option value="新潟県">新潟県</option>
+        <option value="富山県">富山県</option>
+        <option value="石川県">石川県</option>
+        <option value="福井県">福井県</option>
+        <option value="山梨県">山梨県</option>
+        <option value="長野県">長野県</option>
+        <option value="岐阜県">岐阜県</option>
+        <option value="静岡県">静岡県</option>
+        <option value="愛知県">愛知県</option>
+        <option value="三重県">三重県</option>
+        <option value="滋賀県">滋賀県</option>
+        <option value="京都府">京都府</option>
+        <option value="大阪府">大阪府</option>
+        <option value="兵庫県">兵庫県</option>
+        <option value="奈良県">奈良県</option>
+        <option value="和歌山県">和歌山県</option>
+        <option value="鳥取県">鳥取県</option>
+        <option value="島根県">島根県</option>
+        <option value="岡山県">岡山県</option>
+        <option value="広島県">広島県</option>
+        <option value="山口県">山口県</option>
+        <option value="徳島県">徳島県</option>
+        <option value="香川県">香川県</option>
+        <option value="愛媛県">愛媛県</option>
+        <option value="高知県">高知県</option>
+        <option value="福岡県">福岡県</option>
+        <option value="佐賀県">佐賀県</option>
+        <option value="長崎県">長崎県</option>
+        <option value="熊本県">熊本県</option>
+        <option value="大分県">大分県</option>
+        <option value="宮崎県">宮崎県</option>
+        <option value="鹿児島県">鹿児島県</option>
+        <option value="沖縄県">沖縄県</option>
+        <option value="abroad">日本以外</option>
+        <option value="unknown">わからない</option>
+      </select>
+    </div>
+    <p class="hint">時間と都道府県がそろうと月星座で、そうでなければ太陽星座と今日の月相を中心に読み解きます。</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>今の気分</legend>
+    <div class="chips" id="moodChips" role="group" aria-label="今の気分"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>今気になっていること</legend>
+    <div class="chips" id="themeChips" role="group" aria-label="今気になっていること"></div>
+    <input type="text" id="themeFree" placeholder="ひとことで書いても（任意）" maxlength="20" style="margin-top:10px;">
+  </fieldset>
+
+  <p class="hint" style="margin-bottom:14px;">タロットは、日付と生年月日からその日の一枚を自動でお引きします。同じ日に引き直しても、カードは変わりません。</p>
+  <button type="button" class="go" id="goBtn">今日の心ごよみを開く</button>
+  <p class="form-error" id="formError">生年月日と、今の気分・気になっていることを選んでください。</p>
+</div>
+
+<!-- ================= 結果 ================= -->
+<div id="resultArea">
+  <p class="result-heading">— 今日の一枚 —</p>
+
+  <div class="card" id="captureCard">
+    <div class="tate"><span>月</span><span>と</span><span>縁</span><span>起</span><span>の</span><span>心</span><span>ご</span><span>よ</span><span>み</span></div>
+
+    <div class="card-head">
+      <svg class="card-moon" id="moonSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <div>
+        <div class="card-date" id="rDate"></div>
+        <div class="card-phase" id="rPhaseName"></div>
+        <div class="card-koyomi-line" id="rKoyomiLine"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">今日の月の満ち引き</div>
+      <p id="rMoonText"></p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">今日のこよみテーマ</div>
+      <p id="rKoyomiText"></p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">今日の本暦</div>
+      <div class="honreki">
+        <div class="hrow"><span class="hk">節気</span><span class="hv" id="hSekki"></span></div>
+        <div class="hrow"><span class="hk">十二直</span><span class="hv" id="hChoku"></span></div>
+        <div class="hrow"><span class="hk">二十八宿</span><span class="hv" id="hShuku"></span></div>
+        <div class="hrow"><span class="hk">選日</span><span class="hv" id="hSenjitsu"></span></div>
+      </div>
+    </div>
+
+    <div class="sec" id="secTarot">
+      <div class="sec-label">今日の一枚 ── 心の状態</div>
+      <p id="rTarotText"></p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">今日の縁起のメッセージ</div>
+      <p id="rEngiText"></p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">今のあなたへの読み解き</div>
+      <p id="rYomiText"></p>
+    </div>
+
+    <div class="sec">
+      <div class="pair">
+        <div class="box naka">
+          <h4>今日の中道アクション</h4>
+          <p id="rNakaText"></p>
+        </div>
+        <div class="box sake">
+          <h4>避けたい極端</h4>
+          <p id="rSakeText"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="omamori">
+      <div>
+        <div class="omamori-word" id="rOmamoriWord"></div>
+        <div class="omamori-gloss" id="rOmamoriGloss"></div>
+      </div>
+      <div class="stamp" id="rStamp"></div>
+    </div>
+
+    <div class="card-foot">この暦は未来を決めるものではなく、今日の過ごし方を整えるための目安です。吉凶を定めるものではありません。</div>
+  </div>
+
+  <div class="actions">
+    <button class="save-btn" id="saveBtn">画像として保存</button>
+    <button class="copy-btn" id="copyBtn">シェア文をコピー</button>
+  </div>
+  <div class="share-box" id="shareText"></div>
+  <button class="redo" id="redoBtn">条件を変えてもう一度ひらく</button>
+</div>
+
+<footer>
+  六曜・旧暦・暦注は略算のため、市販の暦と前後する日があります。<br>
+  吉凶を定めるものではなく、心を整えるための目安としてお使いください。
+</footer>
+
+</div>
+
+<script>
+/* ==================================================
+   天文・こよみ計算（外部API・ライブラリ不使用）
+================================================== */
+const SYNODIC = 29.530588861;
+const RAD = Math.PI / 180;
+const JST_OFF = 9 / 24;
+
+function jdn(y, m, d){
+  const a = Math.floor((14 - m) / 12);
+  const yy = y + 4800 - a, mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4)
+       - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+}
+const JIKKAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const JUNISHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+function dayEto(y, m, d){
+  const n = ((jdn(y, m, d) + 49) % 60 + 60) % 60;
+  return JIKKAN[n % 10] + JUNISHI[n % 12];
+}
+function sunLongitude(jde){
+  const T = (jde - 2451545.0) / 36525;
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * RAD;
+  const C = (1.914602 - 0.004817 * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+  let lon = (L0 + C) % 360;
+  return lon < 0 ? lon + 360 : lon;
+}
+function newMoonJDE(k){
+  const T = k / 1236.85;
+  let jde = 2451550.09766 + SYNODIC * k + 0.00015437 * T * T - 0.000000150 * T * T * T;
+  const M  = (2.5534 + 29.10535670 * k) * RAD;
+  const Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * RAD;
+  const F  = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * RAD;
+  const O  = (124.7746 - 1.56375588 * k) * RAD;
+  const E = 1 - 0.002516 * T;
+  jde += -0.40720 * Math.sin(Mp) + 0.17241 * E * Math.sin(M)
+       + 0.01608 * Math.sin(2 * Mp) + 0.01039 * Math.sin(2 * F)
+       + 0.00739 * E * Math.sin(Mp - M) - 0.00514 * E * Math.sin(Mp + M)
+       + 0.00208 * E * E * Math.sin(2 * M) - 0.00111 * Math.sin(Mp - 2 * F)
+       - 0.00057 * Math.sin(Mp + 2 * F) + 0.00056 * E * Math.sin(2 * Mp + M)
+       - 0.00042 * Math.sin(3 * Mp) + 0.00042 * E * Math.sin(M + 2 * F)
+       + 0.00038 * E * Math.sin(M - 2 * F) - 0.00024 * E * Math.sin(2 * Mp - M)
+       - 0.00017 * Math.sin(O);
+  return jde;
+}
+function lastNewMoon(jdNow){
+  let k = Math.floor((jdNow - 2451550.09766) / SYNODIC);
+  let nm = newMoonJDE(k);
+  while (nm > jdNow){ k--; nm = newMoonJDE(k); }
+  while (newMoonJDE(k + 1) <= jdNow){ k++; nm = newMoonJDE(k); }
+  return { k, jde: nm };
+}
+// 旧暦（略算・中気法）と月齢
+function kyureki(y, m, d){
+  const jdRef = jdn(y, m, d) + 0.125;              // その日の24時(JST)
+  const nm = lastNewMoon(jdRef);
+  const nmJstDate = Math.floor(nm.jde + JST_OFF + 0.5);
+  const lunarDay = jdn(y, m, d) - nmJstDate + 1;
+  const nextNm = newMoonJDE(nm.k + 1);
+  const L0 = sunLongitude(nm.jde), L1 = sunLongitude(nextNm);
+  let month = null;
+  const monthOf = lam => ((lam / 30 + 1) % 12) + 1;  // 0°春分→2月
+  for (let i = 0; i < 12; i++){
+    const lam = i * 30;
+    const hit = (L0 <= L1) ? (lam > L0 && lam <= L1) : (lam > L0 || lam <= L1);
+    if (hit){ month = monthOf(lam); break; }
+  }
+  if (month === null){ // 閏月：前月の数字を用いる
+    const Lp = sunLongitude(newMoonJDE(nm.k - 1));
+    for (let i = 0; i < 12; i++){
+      const lam = i * 30;
+      const hit = (Lp <= L0) ? (lam > Lp && lam <= L0) : (lam > Lp || lam <= L0);
+      if (hit){ month = monthOf(lam); break; }
+    }
+    if (month === null) month = 1;
+  }
+  const ageNoon = Math.max(0, (jdn(y, m, d) - 0.375) - nm.jde); // 正午JSTの月齢
+  return { month, day: lunarDay, age: ageNoon };
+}
+const ROKUYO = ['大安','赤口','先勝','友引','先負','仏滅'];
+
+// 月黄経（略算・主要項のみ／星座判定用）
+function moonLongitude(jde){
+  const T = (jde - 2451545.0) / 36525;
+  const Lp = 218.3164477 + 481267.88123421 * T;
+  const D  = (297.8501921 + 445267.1114034 * T) * RAD;
+  const M  = (357.5291092 + 35999.0502909 * T) * RAD;
+  const Mp = (134.9633964 + 477198.8675055 * T) * RAD;
+  const F  = (93.2720950 + 483202.0175233 * T) * RAD;
+  let lon = Lp + 6.288774*Math.sin(Mp) + 1.274027*Math.sin(2*D-Mp) + 0.658314*Math.sin(2*D)
+    + 0.213618*Math.sin(2*Mp) - 0.185116*Math.sin(M) - 0.114332*Math.sin(2*F)
+    + 0.058793*Math.sin(2*D-2*Mp) + 0.057066*Math.sin(2*D-M-Mp) + 0.053322*Math.sin(2*D+Mp)
+    + 0.045758*Math.sin(2*D-M) - 0.040923*Math.sin(M-Mp) - 0.034720*Math.sin(D)
+    - 0.030383*Math.sin(M+Mp) + 0.015327*Math.sin(2*D-2*F) - 0.012528*Math.sin(Mp+2*F)
+    + 0.010980*Math.sin(Mp-2*F);
+  lon %= 360;
+  return lon < 0 ? lon + 360 : lon;
+}
+const SIGNS = ['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
+function moonSignOf(y, m, d, hh, mi){
+  const jdBirth = jdn(y, m, d) - 0.5 + (hh + mi / 60) / 24 - JST_OFF;
+  return SIGNS[Math.floor(moonLongitude(jdBirth) / 30) % 12];
+}
+function sunSignOf(m, d){
+  const b = [[1,20],[2,19],[3,21],[4,20],[5,21],[6,22],[7,23],[8,23],[9,23],[10,24],[11,23],[12,22]];
+  // b[i] = その月にi番目の星座が始まる日（山羊→水瓶…）
+  const startSign = [10,11,0,1,2,3,4,5,6,7,8,9]; // 各月の切替後の星座index
+  const [, cut] = b[m - 1];
+  return SIGNS[d >= cut ? startSign[m - 1] : (startSign[m - 1] + 11) % 12];
+}
+
+/* ==================================================
+   ことばのデータ
+================================================== */
+// 黄経差（離角）: 0=新月, 90=上弦, 180=満月, 270=下弦
+function elong(jde){
+  let e = (moonLongitude(jde) - sunLongitude(jde)) % 360;
+  return e < 0 ? e + 360 : e;
+}
+// その日(JST)に朔弦望の瞬間が含まれるかを判定
+function phaseInfo(y, m, d){
+  const jd0 = jdn(y, m, d) - 0.875;   // 00:00 JST
+  const jd1 = jdn(y, m, d) + 0.125;   // 24:00 JST
+  let e0 = elong(jd0), e1 = elong(jd1);
+  if (e1 < e0) e1 += 360;
+  let quarter = null;
+  for (const t of [0, 90, 180, 270, 360]){
+    if (t > e0 && t <= e1){ quarter = t % 360; break; }
+  }
+  return { quarter, eNoon: elong(jdn(y, m, d) - 0.375) };
+}
+function moonAgeNoon(y, m, d){
+  const jdNoon = jdn(y, m, d) - 0.375;
+  return jdNoon - lastNewMoon(jdNoon).jde;
+}
+const PHASE_Q = {
+  0:   { name: '新月', flow: '芽生えの流れ',
+    text: '気持ちが一度まっさらに戻りやすいときです。まだ形にならない「なんとなくこうしたい」が芽生えていても、急いで言葉にしなくて大丈夫。静かに種をまく日として過ごせると、あとがずいぶん楽になります。' },
+  90:  { name: '上弦の月', flow: '押し進める流れ',
+    text: '気持ちに張りが出て、迷いと意欲が半分ずつ同居しやすいときです。全部を決めようとせず、「今日はここまで進める」と区切りを引くと、張りが力に変わります。' },
+  180: { name: '満月', flow: '満ちきった流れ',
+    text: '感情の水位が上がって、ふだん見ないふりをしていたものまで照らされやすいときです。強く感じるのは悪いことではありません。「今日は満ちる日だから」と一歩引いて眺めるだけで、扱いやすくなります。' },
+  270: { name: '下弦の月', flow: '手放しの流れ',
+    text: '気持ちの整理が進みやすいときです。増やすより減らす、広げるよりたたむ。区切りをつけたいことがあるなら、責める言葉ではなく「ここまでよくやった」で締めるのがこつです。' },
+};
+const PHASE_R = [
+  { max: 90,  name: 'みちはじめの月', flow: 'ひらきはじめの流れ',
+    text: '心が少しずつ外に向かって開きはじめる時期です。まだ勢いは弱いので、大きな決断より「ためしにひとつ」がちょうどいいころ。小さな一歩がそのまま流れに乗りやすい日です。' },
+  { max: 180, name: 'ふくらむ月', flow: '満ちていく流れ',
+    text: '心も物事も満ちる手前で、いちばん膨らみを感じやすいころです。期待も不安も大きく見えやすいので、感じたことをそのまま抱えず、一度書き出して眺めると落ち着きます。' },
+  { max: 270, name: 'ゆるむ月', flow: 'ゆるめる流れ',
+    text: '満ちたものが少しずつゆるみ、肩の力が抜けていく時期です。頑張りを足すより、済んだことをねぎらうのに向いています。手放すものを一つ決めるだけでも、心が軽くなります。' },
+  { max: 360, name: 'つごもりの月', flow: '休息と仕込みの流れ',
+    text: '次の新月に向けて、心が静かに底をならしている時期です。動きが鈍く感じても、それは休む力が働いている合図かもしれません。回復を優先してよい日です。' },
+];
+
+
+/* --- 本暦（節切り・宿・選日） --- */
+const SEKKI = ['立春','雨水','啓蟄','春分','清明','穀雨','立夏','小満','芒種','夏至','小暑','大暑','立秋','処暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒'];
+const KOU72 = ['東風解凍','黄鶯睍睆','魚上氷','土脉潤起','霞始靆','草木萌動','蟄虫啓戸','桃始笑','菜虫化蝶','雀始巣','桜始開','雷乃発声','玄鳥至','鴻雁北','虹始見','葭始生','霜止出苗','牡丹華','蛙始鳴','蚯蚓出','竹笋生','蚕起食桑','紅花栄','麦秋至','螳螂生','腐草為蛍','梅子黄','乃東枯','菖蒲華','半夏生','温風至','蓮始開','鷹乃学習','桐始結花','土潤溽暑','大雨時行','涼風至','寒蝉鳴','蒙霧升降','綿柎開','天地始粛','禾乃登','草露白','鶺鴒鳴','玄鳥去','雷乃収声','蟄虫坏戸','水始涸','鴻雁来','菊花開','蟋蟀在戸','霜始降','霎時施','楓蔦黄','山茶始開','地始凍','金盞香','虹蔵不見','朔風払葉','橘始黄','閉塞成冬','熊蟄穴','鱖魚群','乃東生','麋角解','雪下出麦','芹乃栄','水泉動','雉始雊','款冬華','水沢腹堅','鶏始乳'];
+// 節切り（太陽黄経・その日の終わりで判定＝節入り日は新しい節月に含める）
+function solarIndex(y, m, d){
+  const lon = sunLongitude(jdn(y, m, d) + 0.125);
+  const a = ((lon - 315) % 360 + 360) % 360;   // 立春=0起点
+  return {
+    sekki: SEKKI[Math.floor(a / 15) % 24],
+    kou: KOU72[Math.floor(a / 5) % 72],
+    monthBranch: (Math.floor(a / 30) + 2) % 12, // 寅月=2
+    season: Math.floor(a / 90) % 4,             // 0春 1夏 2秋 3冬
+  };
+}
+const CHOKU = [
+  { n:'建', y:'たつ',   t:'柱を立てる日。新しいことの言い出しに向きます。' },
+  { n:'除', y:'のぞく', t:'はらう日。掃除と手放しがはかどります。' },
+  { n:'満', y:'みつ',   t:'満ちる日。温めてきたものを表に出すのに。' },
+  { n:'平', y:'たいら', t:'ならす日。偏りを整え、平らかに過ごすのに。' },
+  { n:'定', y:'さだん', t:'定まる日。決めごとや約束ごとに向きます。' },
+  { n:'執', y:'とる',   t:'とり行う日。手を動かす作業と相性のよい日。' },
+  { n:'破', y:'やぶる', t:'破る日。行き詰まりに風穴をあけるのに。' },
+  { n:'危', y:'あやぶ', t:'あやぶむ日。急がば回れで、確認を丁寧に。' },
+  { n:'成', y:'なる',   t:'成る日。小さな完成や仕上げに向きます。' },
+  { n:'収', y:'おさん', t:'収める日。回収・記録・保存ごとに。' },
+  { n:'開', y:'ひらく', t:'開く日。始めること、開くことに向きます。' },
+  { n:'閉', y:'とづ',   t:'閉じる日。締めくくりや蓄えごとに向きます。' },
+];
+function junichoku(y, m, d){
+  const branch = ((jdn(y, m, d) + 49) % 60 + 60) % 60 % 12;
+  const idx = (branch - solarIndex(y, m, d).monthBranch + 12) % 12;
+  return CHOKU[idx];
+}
+const SHUKU = [
+  { n:'角', y:'かく',   t:'新しく習いはじめることと相性のよい日。' },
+  { n:'亢', y:'こう',   t:'約束ごとを丁寧に結ぶのに向く日。' },
+  { n:'氐', y:'てい',   t:'人前へのお披露目に向く日。' },
+  { n:'房', y:'ぼう',   t:'祝いごとや外出と相性のよい日。' },
+  { n:'心', y:'しん',   t:'心のことに時間を使いたい日。' },
+  { n:'尾', y:'び',     t:'こつこつ系の作業がはかどる日。' },
+  { n:'箕', y:'き',     t:'散らばったものを集めて整える日。' },
+  { n:'斗', y:'と',     t:'足場を固める作業に向く日。' },
+  { n:'牛', y:'ぎゅう', t:'たいていのことが通りやすい、おおらかな日。' },
+  { n:'女', y:'じょ',   t:'学びごとと相性のよい日。' },
+  { n:'虚', y:'きょ',   t:'静かに内側を満たすのに向く日。' },
+  { n:'危', y:'き',     t:'急がず、確認しながら進めたい日。' },
+  { n:'室', y:'しつ',   t:'家まわりを整えるのに向く日。' },
+  { n:'壁', y:'へき',   t:'土台づくり・環境づくりに向く日。' },
+  { n:'奎', y:'けい',   t:'書きもの・文章ごとに向く日。' },
+  { n:'婁', y:'ろう',   t:'縁を結ぶ相談ごとに向く日。' },
+  { n:'胃', y:'い',     t:'腹を決める小さな決断に向く日。' },
+  { n:'昴', y:'ぼう',   t:'祈りや願かけと相性のよい日。' },
+  { n:'畢', y:'ひつ',   t:'仕上げのひと手間をかけたい日。' },
+  { n:'觜', y:'し',     t:'調べもの・学問に向く日。' },
+  { n:'参', y:'しん',   t:'買いものや贈りものに向く日。' },
+  { n:'井', y:'せい',   t:'種まき（仕込み）に向く日。' },
+  { n:'鬼', y:'き',     t:'思い切った一歩と相性のよい日。' },
+  { n:'柳', y:'りゅう', t:'やめることを決めるのに向く日。' },
+  { n:'星', y:'せい',   t:'体をいたわるのに向く日。' },
+  { n:'張', y:'ちょう', t:'人と集まって喜びを分かちあう日。' },
+  { n:'翼', y:'よく',   t:'地道な手入れに向く日。' },
+  { n:'軫', y:'しん',   t:'区切りと締めくくりに向く日。' },
+];
+const SHUKU_OFFSET = 11; // 2026-07-07 = 室(12) で較正
+function shuku28(y, m, d){
+  return SHUKU[((jdn(y, m, d) + SHUKU_OFFSET) % 28 + 28) % 28];
+}
+// 選日
+function senjitsu(y, m, d, kyu){
+  const list = [];
+  const eto = ((jdn(y, m, d) + 49) % 60 + 60) % 60;
+  const sol = solarIndex(y, m, d);
+  // 天赦日：春の戊寅・夏の甲午・秋の戊申・冬の甲子
+  if (eto === [14, 30, 44, 0][sol.season]){
+    list.push({ n:'天赦日', t:'暦の上で最上の吉日とされる日。遠慮なくはじめてよし。' });
+  }
+  // 一粒万倍日（節月×日の十二支）
+  const ICHIRYU = { 2:[1,6], 3:[9,2], 4:[0,3], 5:[3,4], 6:[5,6], 7:[9,6], 8:[0,7], 9:[3,8], 10:[9,6], 11:[9,10], 0:[11,0], 1:[3,0] };
+  if (ICHIRYU[sol.monthBranch].includes(eto % 12)){
+    list.push({ n:'一粒万倍日', t:'小さくまいたものが、ふくらみやすいとされる日。' });
+  }
+  // 不成就日（旧暦・8日周期）— 凶ではなく「下ごしらえの日」として
+  const start = [3, 2, 1, 4, 5, 6][(kyu.month - 1) % 6];
+  if (kyu.day >= start && (kyu.day - start) % 8 === 0){
+    list.push({ n:'不成就日', t:'押し切るより、下ごしらえに向くとされる日。' });
+  }
+  return list;
+}
+
+const ROKUYO_TEXT = {
+  '大安': '外側の流れが通りやすいとされる日。特別なことをしなくても、「今日はじめた」という事実がのちのち効いてきます。小さくでいいので、ひとつ着手を。',
+  '友引': '人との縁が動きやすいとされる日。連絡をためらっていた相手がいるなら、用件だけの短い一通でも十分です。誰かの言葉に助けられる日でもあります。',
+  '先勝': '午前に軽さがあるとされる日。頭がすっきりしているうちに、気の重い用事をひとつ片づけてしまうと、午後がぐっと楽になります。',
+  '先負': '午後にかけて調子が整うとされる日。午前中は焦らず、様子を見ながらで大丈夫。急がないことが、今日はいちばんの近道かもしれません。',
+  '仏滅': '一度すべてが空になって、次がはじまる区切りの日。悪い日ではなく、リセットに向く日と読めます。片づけ、削除、手放し。空いた場所に新しいものが入ります。',
+  '赤口': '短い集中に向くとされる日。あれもこれもと広げるより、正午前後のひとときに大事なことをひとつ。詰め込まないほうが実りが残ります。',
+};
+
+const MOODS = [
+  { id:'maemuki',  label:'前向き' },
+  { id:'wakuwaku', label:'わくわく' },
+  { id:'ochitsukanai', label:'落ち着かない' },
+  { id:'moyamoya', label:'もやもや' },
+  { id:'tsukarete', label:'疲れている' },
+  { id:'fuan',     label:'不安' },
+];
+const ENGI_TEXT = {
+  maemuki: '今の前向きさは、自分ひとりの力だけで生まれたものではないはずです。誰かの言葉、たまたまの出来事、いくつもの縁が重なって今日の追い風になっています。だからこそ、独り占めせずに少し分けるつもりでいると、この風は長く続きます。',
+  wakuwaku: '心が弾むのは、外の流れと自分の準備がたまたま噛み合った証拠です。この巡り合わせは自分で「作った」というより「めぐってきた」もの。だから結果がどうであれ、今日わくわくできたこと自体をひとつの実りと数えて大丈夫です。',
+  ochitsukanai: '落ち着かないのは、あなたの心が弱いからではありません。いくつもの物事が同時に動いていて、その縁の重なりの中に立っているだけです。全部を自分で制御しようとせず、「動いているのは自分ではなく状況」と眺め直すと、足元が戻ってきます。',
+  moyamoya: 'もやもやの原因をひとつに絞ろうとすると、たいてい自分を責める答えにたどり着いてしまいます。でも物事はひとつの原因では起きません。天気も、体調も、相手の事情も絡んでいます。「今日は縁の絡まりがほどけていない日」——それだけのことかもしれません。',
+  tsukarete: '疲れているのは、それだけ多くの物事と関わってきた証拠です。怠けの結果ではなく、縁を引き受けてきた結果。だから今日は、回復もまた大事な仕事のひとつと数えてください。休む人がいるから、まわりも安心して休めます。',
+  fuan: '不安は「先のことまで考えられる力」の裏返しでもあります。そして先のことは、自分の力だけでなく、まだ見えていない縁にも支えられて決まっていきます。今日ひとりで全部を背負う必要はありません。今できるひとつだけ、で十分です。',
+};
+
+const THEMES = [
+  { id:'shigoto', label:'仕事のこと',   phrase:'仕事のこと' },
+  { id:'ningen',  label:'人間関係',     phrase:'人との関係' },
+  { id:'koi',     label:'恋愛・パートナー', phrase:'大切な人とのこと' },
+  { id:'okane',   label:'お金のこと',   phrase:'お金のこと' },
+  { id:'karada',  label:'体と健康',     phrase:'体と健康のこと' },
+  { id:'korekara',label:'これからの自分', phrase:'これからの自分のこと' },
+];
+
+const ELEMENTS = {
+  '牡羊座':'fire','獅子座':'fire','射手座':'fire',
+  '牡牛座':'earth','乙女座':'earth','山羊座':'earth',
+  '双子座':'air','天秤座':'air','水瓶座':'air',
+  '蟹座':'water','蠍座':'water','魚座':'water',
+};
+const ELEMENT_TEXT = {
+  fire:  { sun:'物事に火を入れて動かしていく持ち味', moon:'心が動くと同時に体も動きたくなる気質' },
+  earth: { sun:'目に見える形にして積み上げていく持ち味', moon:'確かなものに触れると安心できる気質' },
+  air:   { sun:'距離を取って眺め、言葉で整理していく持ち味', moon:'話したり書いたりすると心が落ち着く気質' },
+  water: { sun:'相手の気持ちごと受け止めて動く持ち味', moon:'まわりの空気を人一倍感じ取りやすい気質' },
+};
+const ELEMENT_ADVICE = {
+  fire:  'その勢いは今日の追い風になりますが、火は燃やしすぎると自分も焦がします。一拍おいてから動くくらいでちょうどいいはずです。',
+  earth: 'その堅実さは今日の支えになりますが、固めすぎると身動きが取りにくくなります。一割だけ、予定にすき間を残してみてください。',
+  air:   'その視点の広さは今日の助けになりますが、考えだけが先に行くと心が置き去りになります。頭の整理と同じくらい、体の感覚にも耳を。',
+  water: 'その感じ取る力は今日の羅針盤になりますが、拾いすぎると自分の気持ちがわからなくなります。人の感情と自分の感情、いったん仕分けを。',
+};
+
+/* --- タロット（大アルカナ22枚 × 正逆） --- */
+const TAROT = [
+  { name:'0 愚者',
+    up:{ mind:'先の保証がなくても踏み出したい気持ちが、心のどこかで顔を出しています。それは無謀ではなく、身軽さが戻ってきた合図かもしれません。',
+         naka:'結果を決めずに、気になっていた場所や情報にひとつだけ触れてみる。', sake:'勢いに任せて、あとで取り消せない約束までしてしまうこと。' },
+    rev:{ mind:'動きたい気持ちと、足がすくむ気持ちが綱引きをしているようです。止まっているのは臆病だからではなく、まだ確かめたいことがあるからかもしれません。',
+         naka:'「何が確かめられたら安心して動けるか」を一行だけ書き出す。', sake:'不安を消すために、動くこと自体をすべて先送りにすること。' } },
+  { name:'I 魔術師',
+    up:{ mind:'「今の手持ちで、はじめられるのでは」という感覚が芽生えています。足りないものを数えるより、あるものを並べたくなっているはずです。',
+         naka:'いま持っている道具・時間・知識で作れる最小のものをひとつ形にする。', sake:'準備を完璧にしてからと、道具集めだけで一日を終えること。' },
+    rev:{ mind:'できるはずのことが、なぜか空回りしている感覚があるかもしれません。力が足りないのではなく、力の向け先が定まっていないだけの可能性があります。',
+         naka:'やることを三つまでに絞り、残りは明日以降の箱へ移す。', sake:'器用さに頼って、あちこちに手を出したまま夜を迎えること。' } },
+  { name:'II 女教皇',
+    up:{ mind:'表には出していないけれど、心の中で静かに答えが育ちつつあるようです。まだ人に話す段階ではない、という直感も含めて正確です。',
+         naka:'結論を出さず、感じていることをノートに三行だけ書き留める。', sake:'せっかく育っている直感を、他人の意見ですぐ上書きすること。' },
+    rev:{ mind:'本当は気づいているのに、見ないふりをしていることがあるかもしれません。責める必要はありません。見る準備が整っていなかっただけです。',
+         naka:'「気づいているけど棚に上げていること」をひとつだけ名前にしてみる。', sake:'心の声を封じるために、予定や情報で一日を埋め尽くすこと。' } },
+  { name:'III 女帝',
+    up:{ mind:'育てる・満たす・味わう、そんな豊かさの方へ心が向いています。生産性とは別の物差しで一日を測りたい気分かもしれません。',
+         naka:'食べるもの、触れるもの、ひとつでいいので「質のいいもの」を選ぶ。', sake:'誰かの世話を焼きすぎて、自分の器が空になるまで注ぐこと。' },
+    rev:{ mind:'与えることに少し疲れているか、受け取ることが下手になっているようです。満たされなさは、わがままではなく補給切れのサインです。',
+         naka:'人からの親切や褒め言葉を、今日は遠慮せずそのまま受け取る。', sake:'「私さえ我慢すれば」で、自分の分を後回しにし続けること。' } },
+  { name:'IV 皇帝',
+    up:{ mind:'自分の領域を自分で治めたい、という背筋の伸びる感覚があります。誰かに委ねるより、自分で決めたい日のようです。',
+         naka:'先延ばしにしていた「決めごと」をひとつ、今日中に決めて宣言する。', sake:'決める勢いのまま、人の領域にまで指図してしまうこと。' },
+    rev:{ mind:'コントロールできないことを、力ずくで抑え込もうとして疲れているかもしれません。手綱を強く握るほど、腕は早く疲れます。',
+         naka:'「自分で決められること」と「相手次第のこと」を紙の上で仕分ける。', sake:'思い通りにならない苛立ちを、いちばん身近な人にぶつけること。' } },
+  { name:'V 教皇',
+    up:{ mind:'一人で抱えず、先人の知恵や信頼できる人の言葉に頼りたい気持ちが出ています。教わることは、弱さではなく近道です。',
+         naka:'その道に詳しい人・本・記録に、ひとつ質問を投げてみる。', sake:'「正しいやり方」にこだわりすぎて、自分の実感を脇に置くこと。' },
+    rev:{ mind:'「こうすべき」という声が、外からも内からも少しうるさい日かもしれません。常識と自分のちがいに、気づきはじめているようです。',
+         naka:'「本当はどう思っているか」を、誰にも見せない前提で書いてみる。', sake:'反発心だけで、これまで積んできたものまで全部否定すること。' } },
+  { name:'VI 恋人',
+    up:{ mind:'心が「好き」「こっちがいい」とはっきり言いはじめています。理屈より先に答えが出ているなら、それも立派な判断材料です。',
+         naka:'迷っている二択のうち、心が軽くなるほうを仮決めして一日過ごす。', sake:'全員に好かれようとして、自分の「好き」を引っ込めること。' },
+    rev:{ mind:'選びきれない、あるいは選んだものに自信が持てない揺れがあるようです。迷えるのは、どちらにも良さが見えている証拠でもあります。',
+         naka:'決断は保留にして、それぞれを選んだ場合の一日を想像だけしてみる。', sake:'迷いから逃げるために、投げやりな選び方をすること。' } },
+  { name:'VII 戦車',
+    up:{ mind:'前に進みたい力が満ちています。多少の障害物なら、勢いのうちに越えられそうな手応えもあるはずです。',
+         naka:'いちばん進めたいことに、朝いちばんのエネルギーをまとめて使う。', sake:'アクセルだけ踏み続けて、休憩と確認をすべて省くこと。' },
+    rev:{ mind:'進みたいのに進めない、渋滞のような感覚があるかもしれません。それは停止ではなく、方向を確かめ直す時間と読めます。',
+         naka:'目的地はそのままに、経路だけ別の道を一本考えてみる。', sake:'焦りにまかせて、確認を飛ばしたまま突っ込むこと。' } },
+  { name:'VIII 力',
+    up:{ mind:'ねじ伏せる強さではなく、なだめて付き合う強さが育っています。自分の中の焦りや欲とも、うまく手を組めそうな日です。',
+         naka:'苦手な相手や作業に、今日は「短い時間だけ」と決めて穏やかに向き合う。', sake:'強さを証明しようとして、無理を重ねること。' },
+    rev:{ mind:'気力が続かない、あるいは感情が言うことを聞かない感覚があるようです。力が弱いのではなく、使いすぎて減っているだけかもしれません。',
+         naka:'「今日はここまでで十分」のラインを、朝のうちに低めに引いておく。', sake:'できない自分を叱って、さらに気力を削ること。' } },
+  { name:'IX 隠者',
+    up:{ mind:'にぎやかな場所から一歩引いて、自分の内側と話したい気分のようです。孤独ではなく、必要な一人の時間です。',
+         naka:'十五分でいいので、通知を切って一人になれる時間を予定に入れる。', sake:'内省のつもりが、過去の反省会で自分を裁きはじめること。' },
+    rev:{ mind:'一人の時間が長くなりすぎて、少し閉じこもり気味かもしれません。考えは十分に煮詰まりました。あとは外の空気が要ります。',
+         naka:'考えていることの一部を、信頼できる人にひとこと話してみる。', sake:'「誰にもわかってもらえない」で、扉を全部閉めること。' } },
+  { name:'X 運命の輪',
+    up:{ mind:'流れが変わる気配を、心のどこかで感じ取っているようです。自分の努力とは別の力で、物事が動きはじめるときがあります。',
+         naka:'来た誘いや偶然の情報を、いつもより一割だけ前向きに受けてみる。', sake:'流れに全部を任せて、自分の舵を手放してしまうこと。' },
+    rev:{ mind:'思い通りに進まない歯車のずれを感じているかもしれません。ただ、噛み合わない時期は、無理に回すより油を差す時期です。',
+         naka:'進まないことは一旦置いて、整えられる足元をひとつ整える。', sake:'「ついてない」を理由に、今日できることまで放り出すこと。' } },
+  { name:'XI 正義',
+    up:{ mind:'物事を公平に、感情と事実を分けて見たい気持ちが働いています。天秤が釣り合う場所を、あなたはちゃんと探せる状態です。',
+         naka:'モヤモヤしている件について、事実と感情を左右に分けて書き出す。', sake:'正しさを盾に、相手を追い詰めるところまで行くこと。' },
+    rev:{ mind:'「なんだか釣り合っていない」という感覚が拭えないようです。その違和感は、見て見ぬふりをするには少し育ちすぎています。',
+         naka:'不公平に感じていることを、感情を抜いた一文にしてみる。', sake:'バランスを取り戻すために、極端な帳尻合わせをすること。' } },
+  { name:'XII 吊るされた男',
+    up:{ mind:'動けない状況の中で、ものの見え方だけが静かに変わりつつあります。止まっている時間は、無駄になっていません。',
+         naka:'困りごとをひとつ選び、「逆の立場から見たら」で三分だけ考える。', sake:'動けないことを、成長していない証拠だと決めつけること。' },
+    rev:{ mind:'我慢が長引いて、何のための我慢だったか見失いかけているかもしれません。手放していい荷物まで、握り続けていないでしょうか。',
+         naka:'続けている我慢をひとつ選び、「期限」を仮でいいので決める。', sake:'犠牲を積めば報われるはず、と我慢を増額すること。' } },
+  { name:'XIII 死神',
+    up:{ mind:'ひとつの区切りが近づいている感覚があるようです。終わりは失敗ではなく、次の章の前にページをめくる音です。',
+         naka:'役目を終えたもの（物・習慣・データ）をひとつ、今日手放す。', sake:'終わりを認めたくなくて、延命だけに力を注ぐこと。' },
+    rev:{ mind:'変わらなきゃと思いながら、変わることへの怖さも同じだけある状態かもしれません。怖いのは、それだけ大事にしてきた証拠です。',
+         naka:'全部を変えるのではなく、いちばん小さな一箇所だけ変えてみる。', sake:'変化を避けるために、不満ごと現状を美化すること。' } },
+  { name:'XIV 節制',
+    up:{ mind:'極端に振れず、ちょうどいい塩梅を探る感覚が冴えています。混ぜ合わせる、調整する、そんな動きが心地よい日です。',
+         naka:'頑張る予定と休む予定を、同じ一日の中に両方書き込む。', sake:'せっかくの調和を、白黒はっきりさせたい衝動で壊すこと。' },
+    rev:{ mind:'生活のどこかで配分が偏っているサインが出ています。仕事と休み、与えると受け取る、どちらかに傾いていないでしょうか。',
+         naka:'今週の時間の使い方を眺めて、偏りをひとつだけ見つける。', sake:'偏りを一気に直そうとして、逆側の極端に振り切ること。' } },
+  { name:'XV 悪魔',
+    up:{ mind:'わかっているのにやめられないものの、心地よさと後ろめたさが同居しています。欲があるのは、生きる力がある証拠でもあります。',
+         naka:'やめようとせず、まず「何に引き寄せられているか」を観察して名前をつける。', sake:'罪悪感で自分を縛って、かえってそこから離れられなくなること。' },
+    rev:{ mind:'縛られていたものから、するりと抜け出せそうな気配があります。鎖だと思っていたものが、実は外れかけているのかもしれません。',
+         naka:'惰性で続けていることをひとつ、今日だけ「やらない」を試す。', sake:'自由になった反動で、別の依存先をすぐ探すこと。' } },
+  { name:'XVI 塔',
+    up:{ mind:'積み上げてきた前提が、音を立てて揺れるような出来事や気づきがあるかもしれません。壊れたのは全部ではなく、無理のあった部分だけです。',
+         naka:'揺らいだことを紙に書き、「残ったもの」も同じ数だけ書き出す。', sake:'ショックの勢いで、壊れていないものまで自分で壊すこと。' },
+    rev:{ mind:'崩れそうで崩れない、宙づりの緊張が続いているようです。恐れている出来事は、実際より大きく見えている可能性があります。',
+         naka:'最悪の想定を一度だけ文字にして、現実の大きさと見比べる。', sake:'不安の先回りをして、まだ起きていないことに全力を使うこと。' } },
+  { name:'XVII 星',
+    up:{ mind:'遠くにある望みが、また見えはじめています。すぐ手は届かなくても、方角がわかっているだけで歩き方は変わります。',
+         naka:'叶えたいことを一行書いて、目に入る場所にそっと置く。', sake:'遠さに落胆して、今日の一歩の価値を割り引くこと。' },
+    rev:{ mind:'希望を持つこと自体に、少し疲れが出ているかもしれません。期待しては減っていく感覚があるなら、補給が先です。',
+         naka:'大きな夢は一旦置いて、確実に叶う小さな楽しみを今日に入れる。', sake:'「どうせ」を口癖にして、望む力そのものを手放すこと。' } },
+  { name:'XVIII 月',
+    up:{ mind:'はっきりしない不安や、正体のわからない気配に敏感になっています。夜道で目が慣れるように、曖昧さに慣れる時間も必要です。',
+         naka:'不安をひとつ選び、「事実」と「想像」に分けて書いてみる。', sake:'曖昧さに耐えかねて、根拠のない答えに飛びつくこと。' },
+    rev:{ mind:'長かった霧が、少しずつ晴れていく気配があります。わからなかったことの輪郭が、見えはじめているのではないでしょうか。',
+         naka:'霧の中で保留にしていたことをひとつ、再開の予定に載せる。', sake:'晴れた反動で、慎重さまで一緒に手放すこと。' } },
+  { name:'XIX 太陽',
+    up:{ mind:'理屈抜きの明るさ、素直な「うれしい」が戻ってきています。照れずにそのまま受け取っていい日です。',
+         naka:'うれしかったことを、今日のうちに誰かひとりに話す（または書く）。', sake:'明るさを維持しようと、疲れや影の部分を無かったことにすること。' },
+    rev:{ mind:'本当は喜んでいいことを、素直に喜べていないのかもしれません。曇っているのは空だけで、太陽そのものは消えていません。',
+         naka:'小さくても「うまくいったこと」を三つ、無理やりでも数える。', sake:'人と比べて、自分の光を値引きすること。' } },
+  { name:'XX 審判',
+    up:{ mind:'一度終わったこと、諦めたことに、もう一度声がかかっているような感覚があります。再開のベルは、案外静かに鳴るものです。',
+         naka:'昔やりかけて置いたものをひとつ思い出し、五分だけ触れてみる。', sake:'過去のやり直しに気を取られて、今の暮らしを留守にすること。' },
+    rev:{ mind:'過去の自分への採点が、少し厳しすぎるようです。あのときのあなたは、あのときの材料で最善を尽くしていたはずです。',
+         naka:'過去のひとつの選択に「当時はあれが精一杯」と書いて終わりにする。', sake:'反省を通り越して、自分の全歴史を裁判にかけること。' } },
+  { name:'XXI 世界',
+    up:{ mind:'ひとつの物事が満ちて、完成の手応えが近づいています。次を急ぐ前に、味わう時間を取っていい局面です。',
+         naka:'完了したこと・できたことを書き出して、自分に一言ねぎらいを添える。', sake:'完成の余韻を飛ばして、すぐ次の不足探しをはじめること。' },
+    rev:{ mind:'あと一歩で完成なのに、最後の輪が閉じない感覚があるかもしれません。未完成は失敗ではなく、まだ途中というだけです。',
+         naka:'「完了までに残っていること」を全部書き出し、最小のひとつだけ今日やる。', sake:'完璧な締めくくりにこだわって、いつまでも終わらせないこと。' } },
+];
+
+const OMAMORI = [
+  { word:'日日是好日', gloss:'いい日も雨の日も、味わえばどれも「その日にしかない一日」。' },
+  { word:'和顔愛語',   gloss:'穏やかな表情とやさしい言葉は、まず自分の心をほどく薬になる。' },
+  { word:'知足',       gloss:'「足りている」と数えた瞬間に、同じ一日の豊かさが変わる。' },
+  { word:'諸行無常',   gloss:'すべては移ろう。つらさも固定ではない。だから、やり直せる。' },
+  { word:'一期一会',   gloss:'今日のこの組み合わせは二度と来ない。だから雑に扱わない。' },
+  { word:'柔軟心',     gloss:'かたい心は折れやすい。やわらかい心は、曲がってまた戻る。' },
+  { word:'随処作主',   gloss:'どこにいても、主導権は自分の心の側に置いておける。' },
+  { word:'放下著',     gloss:'握りしめているものを、いったん置く。手が空けば拾える。' },
+  { word:'自灯明',     gloss:'迷ったら、外の正解より自分の内の小さな灯りを頼りにしていい。' },
+  { word:'少欲知足',   gloss:'欲を減らすのではなく、満ちている分に先に気づくということ。' },
+];
+
+/* ==================================================
+   UI 構築
+================================================== */
+const $ = id => document.getElementById(id);
+let moodSel = null, themeSel = null;
+
+function buildChips(containerId, items, onSel){
+  const box = $(containerId);
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = it.label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      box.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      onSel(it.id);
+    });
+    box.appendChild(b);
+  });
+}
+buildChips('moodChips', MOODS, id => moodSel = id);
+buildChips('themeChips', THEMES, id => themeSel = id);
+
+(function initToday(){
+  const n = new Date();
+  const z = v => String(v).padStart(2,'0');
+  $('todayDate').value = `${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}`;
+})();
+
+/* ==================================================
+   月のSVG（照らされ方を月齢から描く）
+================================================== */
+function drawMoon(svg, eNoon){
+  const R = 40, cx = 50, cy = 50;
+  const t = Math.cos(eNoon * RAD);             // 1=新月, -1=満月
+  const waxing = eNoon <= 180;
+  let inner = '';
+  inner += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#3A4A63"/>`;
+  const rx = Math.abs(t) * R;
+  const litSweep = waxing ? 1 : 0;
+  if (Math.abs(t) > 0.997){
+    if (t < 0) inner += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#F6EFD9"/>`;
+  } else {
+    // 明るい半円 + ターミネーター（楕円弧）
+    const sweepTerm = (t > 0) ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
+    inner += `<path d="M ${cx} ${cy - R} A ${R} ${R} 0 0 ${litSweep} ${cx} ${cy + R} A ${rx} ${R} 0 0 ${sweepTerm} ${cx} ${cy - R} Z" fill="#F6EFD9"/>`;
+  }
+  inner += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#8C8577" stroke-width=".8" opacity=".7"/>`;
+  svg.innerHTML = inner;
+}
+
+/* ==================================================
+   生成
+================================================== */
+function pick(arr, seed){ return arr[((seed % arr.length) + arr.length) % arr.length]; }
+
+$('goBtn').addEventListener('click', () => {
+  const err = $('formError');
+  const bd = $('birthDate').value;
+  if (!bd || !moodSel || !themeSel){ err.classList.add('show'); return; }
+  err.classList.remove('show');
+
+  const [ty, tm, td] = ($('todayDate').value || '').split('-').map(Number);
+  const [by, bm, bdd] = bd.split('-').map(Number);
+  if (!ty || !by){ err.classList.add('show'); return; }
+
+  // --- 計算 ---
+  const K = kyureki(ty, tm, td);
+  const roku = ROKUYO[(K.month + K.day) % 6];
+  const eto = dayEto(ty, tm, td);
+  const P = phaseInfo(ty, tm, td);
+  const ph = P.quarter !== null ? PHASE_Q[P.quarter] : PHASE_R.find(r => P.eNoon < r.max) || PHASE_R[3];
+  const age = moonAgeNoon(ty, tm, td);
+  const choku = junichoku(ty, tm, td);
+  const syuku = shuku28(ty, tm, td);
+  const senj = senjitsu(ty, tm, td, K);
+
+  // 星座：時間+日本国内なら月星座、それ以外は太陽星座
+  const bt = $('birthTime').value;
+  const bp = $('birthPlace').value;
+  let sign, signKind;
+  if (bt && bp && bp !== 'abroad' && bp !== 'unknown'){
+    const [hh, mi] = bt.split(':').map(Number);
+    sign = moonSignOf(by, bm, bdd, hh, mi); signKind = 'moon';
+  } else {
+    sign = sunSignOf(bm, bdd); signKind = 'sun';
+  }
+  const el = ELEMENTS[sign];
+
+  const mood = MOODS.find(m => m.id === moodSel);
+  const theme = THEMES.find(t => t.id === themeSel);
+  const freeTheme = $('themeFree').value.trim();
+  const themePhrase = freeTheme ? `「${freeTheme}」のこと` : theme.phrase;
+
+  // 自動引き：日付×生年月日で決まる（同じ日に引き直しても変わらない）
+  const drawSeed = (jdn(ty, tm, td) * 7 + jdn(by, bm, bdd) * 13) % 44;
+  const card = TAROT[drawSeed % 22];
+  const drawnPos = drawSeed < 22 ? 'up' : 'rev';
+  const cardSide = card[drawnPos];
+
+  const seed = jdn(ty, tm, td) + MOODS.findIndex(m => m.id === moodSel);
+  const oma = pick(OMAMORI, seed);
+
+  // --- 描画 ---
+  drawMoon($('moonSvg'), P.eNoon);
+  $('rDate').textContent = `${ty}年${tm}月${td}日 ・ ${roku} ・ ${eto}の日`;
+  $('rPhaseName').textContent = ph.name;
+  $('rKoyomiLine').textContent = `旧暦${K.month}月${K.day}日ごろ ・ 月齢${age.toFixed(1)}`;
+  $('rMoonText').textContent = ph.text;
+  $('rKoyomiText').textContent = ROKUYO_TEXT[roku];
+
+  $('hSekki').textContent = `${solarIndex(ty,tm,td).sekki} ── 七十二候「${solarIndex(ty,tm,td).kou}」のころ`;
+  $('hChoku').innerHTML = `<b>${choku.n}</b>（${choku.y}）── ${choku.t}`;
+  $('hShuku').innerHTML = `<b>${syuku.n}宿</b>（${syuku.y}）── ${syuku.t}`;
+  $('hSenjitsu').innerHTML = senj.length
+    ? senj.map(x => `<b>${x.n}</b> ── ${x.t}`).join('<br>')
+    : '<span style="opacity:.55">今日は選日なし。ふだん通りの一日を。</span>';
+
+  $('rTarotText').textContent = `今日の一枚は ${card.name}（${drawnPos==='up'?'正位置':'逆位置'}）。` + cardSide.mind;
+
+  $('rEngiText').textContent = ENGI_TEXT[moodSel];
+
+  const signLabel = signKind === 'moon' ? `月星座は${sign}` : `太陽星座は${sign}`;
+  const traitText = ELEMENT_TEXT[el][signKind];
+  $('rYomiText').textContent =
+    `${themePhrase}が気になりながら、「${mood.label}」の気分で迎えた今日。空の月は${ph.flow}の中にいます。` +
+    `${signLabel}のあなたには、${traitText}があります。${ELEMENT_ADVICE[el]}` +
+    `今日は答えを出す日ではなく、自分の扱い方をひとつ決める日、くらいでちょうどいいかもしれません。`;
+
+  $('rNakaText').textContent = cardSide.naka;
+  $('rSakeText').textContent = cardSide.sake;
+
+  $('rOmamoriWord').textContent = oma.word;
+  $('rOmamoriGloss').textContent = oma.gloss;
+  $('rStamp').innerHTML = eto.split('').map(c => `<span>${c}</span>`).join('');
+
+  $('shareText').textContent =
+    `${tm}月${td}日の心ごよみ\n月は${ph.name}、こよみは${roku}。\n今日の一枚は${card.name}（${drawnPos==='up'?'正位置':'逆位置'}）。\nお守りは「${oma.word}」。\n#月と縁起の心ごよみ`;
+
+  $('resultArea').classList.add('show');
+  $('resultArea').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+
+/* ---- 保存・コピー ---- */
+$('saveBtn').addEventListener('click', async () => {
+  const btn = $('saveBtn');
+  btn.textContent = '作成中…'; btn.disabled = true;
+  try{
+    const canvas = await html2canvas($('captureCard'), { scale:2, backgroundColor:'#F3EEE2', useCORS:true });
+    const a = document.createElement('a');
+    a.download = 'kokoro-goyomi.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    btn.textContent = '保存しました';
+  }catch(err){
+    btn.textContent = '保存できませんでした（スクショをどうぞ）';
+  }finally{
+    btn.disabled = false;
+    setTimeout(() => { btn.textContent = '画像として保存'; }, 2500);
+  }
+});
+$('copyBtn').addEventListener('click', async () => {
+  const btn = $('copyBtn');
+  try{
+    await navigator.clipboard.writeText($('shareText').textContent);
+    btn.textContent = 'コピーしました';
+  }catch(err){
+    btn.textContent = '長押しでコピーしてください';
+  }
+  setTimeout(() => { btn.textContent = 'シェア文をコピー'; }, 2500);
+});
+$('redoBtn').addEventListener('click', () => {
+  $('resultArea').classList.remove('show');
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+</script>
+</body>
+</html>
